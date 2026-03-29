@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Το Ρωμαϊκό Κράτος - Παιχνίδι Γνώσεων</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --primary-accent: #6366f1;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            color: white;
+            padding: 20px;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 100%;
+            max-width: 700px;
+            padding: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(5px);
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn-correct { background: rgba(34, 197, 94, 0.4); border-color: #22c55e; }
+        .btn-wrong { background: rgba(239, 68, 68, 0.4); border-color: #ef4444; }
+
+        h1, h2 { font-family: 'Comfortaa', cursive; }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4ade80;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th { background: rgba(255,255,255,0.05); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Main Game Container -->
+    <div id="game-container" class="glass-card">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <h1 class="text-4xl font-bold mb-6">Το Ρωμαϊκό Κράτος</h1>
+            <p class="text-xl mb-8 opacity-90">Κεφάλαιο 38</p>
+            <div class="bg-white/10 p-4 rounded-xl mb-8">
+                <p class="text-lg"><strong>Οδηγία:</strong> Επιλέγουμε αν η πρόταση που εμφανίζεται είναι <strong>Σωστή</strong> ή <strong>Λάθος</strong>.</p>
+            </div>
+            <button onclick="startGame()" class="btn-glass bg-indigo-500/50 text-xl px-12 py-4">Έναρξη Παιχνιδιού</button>
+        </div>
+
+        <!-- Question Screen -->
+        <div id="question-screen" class="hidden">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="flex justify-between mb-4 opacity-70 text-sm">
+                <span id="question-counter">Ερώτηση 1 από 10</span>
+                <span id="score-display">Σκορ: 0</span>
+            </div>
+            
+            <div id="question-box" class="mb-8">
+                <h2 id="question-text" class="text-2xl font-semibold mb-6 leading-relaxed"></h2>
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div id="feedback-area" class="h-12 flex items-center justify-center text-lg font-bold"></div>
+        </div>
+
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden">
+            <h2 class="text-3xl font-bold mb-4 text-center">Συγχαρητήρια!</h2>
+            <p class="text-center mb-6 text-xl">Ολοκλήρωσες το παιχνίδι.</p>
+            
+            <h3 class="text-xl font-semibold mb-4 border-b border-white/20 pb-2">Σύνοψη Απαντήσεων</h3>
+            <div class="table-container">
+                <table id="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Ερώτηση</th>
+                            <th>Σωστή Απάντηση</th>
+                            <th>Προσπάθεια</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summary-body"></tbody>
+                </table>
+            </div>
+
+            <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="restartGame()" class="btn-glass bg-green-500/50">Παίξε Ξανά</button>
+                <button onclick="closeGame()" class="btn-glass bg-slate-500/50">Κλείσιμο</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const questionsData = [
+            { text: "Η Ρώμη είναι χτισμένη στις όχθες του ποταμού Τίβερη.", answer: "Σωστό" },
+            { text: "Η πόλη αναπτύχθηκε κυρίως λόγω της απομόνωσής της από το εμπόριο.", answer: "Λάθος" },
+            { text: "Τα παλιά χρόνια τη Ρώμη διοικούσε ένας βασιλιάς με μεγάλη εξουσία.", answer: "Σωστό" },
+            { text: "Οι πατρίκιοι ήταν οι παλιοί κάτοικοι που είχαν λιγότερα δικαιώματα.", answer: "Λάθος" },
+            { text: "Οι πληβείοι ήρθαν σε σύγκρουση με τους πατρίκιους για να αποκτήσουν δικαιώματα.", answer: "Σωστό" },
+            { text: "Οι δύο ύπατοι εκλέγονταν για δέκα χρόνια για να έχουν σταθερή εξουσία.", answer: "Λάθος" },
+            { text: "Η σύγκλητος αποτελούνταν από 300 πατρίκιους και είχε συμβουλευτικό ρόλο.", answer: "Σωστό" },
+            { text: "Ο λαός και οι ύπατοι αγνοούσαν συχνά τη γνώμη της συγκλήτου.", answer: "Λάθος" },
+            { text: "Το ρωμαϊκό κράτος κυριάρχησε σε ολόκληρη την ιταλική χερσόνησο.", answer: "Σωστό" },
+            { text: "Οι ύπατοι διοικούσαν το στρατό μόνο σε περιόδους ειρήνης.", answer: "Λάθος" }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userResults = [];
+        let firstTry = true;
+
+        const startScreen = document.getElementById('start-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const endScreen = document.getElementById('end-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const counterDisplay = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressFill = document.getElementById('progress-fill');
+        const summaryBody = document.getElementById('summary-body');
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            userResults = [];
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            firstTry = true;
+            feedbackArea.innerHTML = "";
+            const q = questionsData[currentQuestionIndex];
+            questionText.textContent = q.text;
+            counterDisplay.textContent = `Ερώτηση ${currentQuestionIndex + 1} από ${questionsData.length}`;
+            scoreDisplay.textContent = `Σκορ: ${score}`;
+            
+            // Update progress bar
+            const progress = (currentQuestionIndex / questionsData.length) * 100;
+            progressFill.style.width = `${progress}%`;
+
+            // Shuffle options
+            const options = ["Σωστό", "Λάθος"];
+            options.sort(() => Math.random() - 0.5);
+
+            optionsContainer.innerHTML = "";
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-glass text-lg py-4";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedOption, clickedBtn) {
+            const correctAnswer = questionsData[currentQuestionIndex].answer;
+            
+            if (selectedOption === correctAnswer) {
+                // Correct
+                clickedBtn.classList.add('btn-correct');
+                feedbackArea.innerHTML = "<span class='text-green-400'>Σωστά! Μπράβο!</span>";
+                
+                // Track result
+                userResults.push({
+                    q: questionsData[currentQuestionIndex].text,
+                    correct: correctAnswer,
+                    firstTime: firstTry
+                });
+
+                if (firstTry) score += 10;
+
+                // Disable buttons
+                const buttons = optionsContainer.querySelectorAll('button');
+                buttons.forEach(b => b.disabled = true);
+
+                // Move to next after delay
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < questionsData.length) {
+                        loadQuestion();
+                    } else {
+                        showEndScreen();
+                    }
+                }, 1500);
+
+            } else {
+                // Wrong
+                clickedBtn.classList.add('btn-wrong');
+                feedbackArea.innerHTML = "<span class='text-red-400'>Λάθος προσπάθεια. Δοκίμασε ξανά!</span>";
+                firstTry = false;
+                
+                // Allow correction - don't disable other buttons
+                setTimeout(() => {
+                    clickedBtn.classList.remove('btn-wrong');
+                    feedbackArea.innerHTML = "";
+                }, 1000);
+            }
+        }
+
+        function showEndScreen() {
+            questionScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            progressFill.style.width = "100%";
+            
+            summaryBody.innerHTML = "";
+            userResults.forEach(res => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${res.q}</td>
+                    <td>${res.correct}</td>
+                    <td class="${res.firstTime ? 'text-green-400' : 'text-yellow-400'}">
+                        ${res.firstTime ? 'Με την πρώτη' : 'Με διόρθωση'}
+                    </td>
+                `;
+                summaryBody.appendChild(row);
+            });
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function closeGame() {
+            endScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
